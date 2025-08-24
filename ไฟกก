@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32-CAM Car – Advanced Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body,html{width:100%;height:100%;overflow:hidden;font-family:'Roboto',sans-serif;background:#111;color:white;}
+.slide{width:100vw;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;position:absolute;top:0;left:0;text-align:center;opacity:0;transform:translateX(100%);transition:all 0.8s ease;padding:30px;}
+.slide.active{opacity:1;transform:translateX(0);}
+h1{font-family:'Orbitron',sans-serif;font-size:3em;margin-bottom:0.3em;text-shadow:2px 2px 10px rgba(0,0,0,0.7);}
+.card{background:rgba(255,255,255,0.05);padding:20px;border-radius:15px;max-width:900px;box-shadow:0 0 25px rgba(0,0,0,0.5);margin-bottom:20px;}
+.card p{font-size:1.2em;line-height:1.6;}
+img, video{max-width:50%;border-radius:15px;box-shadow:0 0 25px rgba(0,0,0,0.5);margin:10px;transition:transform 0.5s;}
+img:hover, video:hover{transform:scale(1.05);}
+.controls{position:absolute;bottom:90px;width:100%;display:flex;justify-content:space-between;padding:0 50px;}
+.btn{background: rgba(255,255,255,0.1);border:none;color:white;padding:12px 25px;font-size:1.2em;cursor:pointer;border-radius:10px;transition:background 0.3s, transform 0.2s;}
+.btn:hover{background: rgba(255,255,255,0.3);transform:scale(1.05);}
+.thumbnails{position:absolute;bottom:0;width:100%;display:flex;justify-content:center;gap:10px;padding:10px 0;background:rgba(0,0,0,0.3);}
+.thumbnail{width:80px;height:50px;overflow:hidden;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:transform 0.3s,border 0.3s;}
+.thumbnail img, .thumbnail video{width:100%;height:100%;object-fit:cover;transition:transform 0.3s;}
+.thumbnail:hover{transform:scale(1.1);border:2px solid #fff;}
+.thumbnail.active{border:2px solid #0ff;}
+</style>
+</head>
+<body>
+
+<!-- Slide 1: Title -->
+<div class="slide active" style="background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);">
+  <h1>🚗 ESP32-CAM Car</h1>
+  <div class="card">
+    <p>รถอัจฉริยะควบคุมด้วย ESP32-CAM 🔹 สามารถสั่งงานผ่าน Bluetooth 📱</p>
+    <p>ฟีเจอร์เด่น: Auto-stop IR 🚦, ไฟหน้า 💡, แตร 🔊 และปรับความเร็วได้ด้วย PWM</p>
+  </div>
+  <img src="https://i.imgur.com/0K1a2Vf.jpg" alt="Arduino Car">
+</div>
+
+<!-- Slide 2: Motor Pins -->
+<div class="slide" style="background:linear-gradient(135deg,#ff416c,#ff4b2b);">
+  <h1>⚙️ Motor Pins</h1>
+  <div class="card">
+    <p>ESP32-CAM ใช้ IN1, IN2, IN3, IN4 ควบคุมล้อหน้าและหลัง</p>
+    <p>สามารถหมุนไปข้างหน้า ↗️, ถอยหลัง ↩️, เลี้ยวซ้าย ⬅️ และเลี้ยวขวา ➡️</p>
+    <p>IN1, IN3 ใช้ PWM เพื่อปรับความเร็วได้ตั้งแต่ 0-255</p>
+  </div>
+  <img src="https://i.imgur.com/XYKax8c.png" alt="Motor Pins">
+</div>
+
+<!-- Slide 3: PWM Motor -->
+<div class="slide" style="background:linear-gradient(135deg,#11998e,#38ef7d);">
+  <h1>💨 PWM Motor Control</h1>
+  <div class="card">
+    <p>PWM (Pulse Width Modulation) คือการปรับค่าแรงดันไฟฟ้าเป็นจังหวะเพื่อควบคุมความเร็วมอเตอร์</p>
+    <p>ค่า 0 = หยุด, ค่า 255 = ความเร็วสูงสุด 🚀</p>
+    <p>การปรับความเร็วสามารถทำได้ผ่านคำสั่ง Bluetooth หรือโค้ดอัตโนมัติ</p>
+  </div>
+  <img src="https://i.imgur.com/3ITaebX.png" alt="PWM Control">
+</div>
+
+<!-- Slide 4: Motor Functions -->
+<div class="slide" style="background:linear-gradient(135deg,#fc00ff,#00dbde);">
+  <h1>🔧 Motor Functions</h1>
+  <div class="card">
+    <p>ฟังก์ชันหลัก: moveForward(), moveBackward(), turnLeft(), turnRight(), stopMotor()</p>
+    <p>สามารถเรียกใช้ผ่าน Bluetooth หรือ Loop หลัก เพื่อควบคุมรถอย่างแม่นยำ</p>
+    <p>ออกแบบให้การเคลื่อนที่ลื่นไหลและปลอดภัย</p>
+  </div>
+  <img src="https://i.imgur.com/7M3rD6h.png" alt="Motor Functions">
+</div>
+
+<!-- Slide 5: IR Sensors -->
+<div class="slide" style="background:linear-gradient(135deg,#f7971e,#ffd200);">
+  <h1>📡 IR Sensors</h1>
+  <div class="card">
+    <p>ใช้ IR_FRONT, IR_LEFT, IR_RIGHT เพื่อตรวจจับสิ่งกีดขวางรอบตัว</p>
+    <p>IR_CONFIRM คือจำนวนครั้งที่ตรวจสอบเพื่อยืนยันว่ามีสิ่งกีดขวางจริง</p>
+    <p>ช่วยลดความผิดพลาดและเพิ่มความปลอดภัยให้กับรถ</p>
+  </div>
+  <img src="https://i.imgur.com/0UQwLmj.jpg" alt="IR Sensors">
+</div>
+
+<!-- Slide 6: IR Auto-stop -->
+<div class="slide" style="background:linear-gradient(135deg,#6a11cb,#2575fc);">
+  <h1>🛑 IR Auto-stop</h1>
+  <div class="card">
+    <p>รถจะหยุดอัตโนมัติเมื่อ IR ตรวจพบสิ่งกีดขวาง</p>
+    <p>ช่วยป้องกันการชนและเหมาะสำหรับสาธิตการขับรถอัจฉริยะ</p>
+    <p>สามารถปรับความไวหรือจำนวนครั้งตรวจสอบได้ตามต้องการ</p>
+  </div>
+  <img src="https://i.imgur.com/OLc2Tq3.png" alt="IR Auto-stop">
+</div>
+
+<!-- Slide 7: Extra Features -->
+<div class="slide" style="background:linear-gradient(135deg,#fc466b,#3f5efb);">
+  <h1>✨ Extra Features</h1>
+  <div class="card">
+    <p>HEADLIGHT_PIN 💡 เปิด/ปิดไฟหน้า</p>
+    <p>BUZZER_PIN 🔊 บีบแตร</p>
+    <p>ควบคุมได้จากมือถือ เพิ่มความสมจริงและความสนุกในการใช้งาน</p>
+  </div>
+  <img src="https://i.imgur.com/wbZUzrB.jpg" alt="LED and Buzzer">
+</div>
+
+<!-- Slide 8: Bluetooth -->
+<div class="slide" style="background:linear-gradient(135deg,#11998e,#38ef7d);">
+  <h1>📶 Bluetooth Control</h1>
+  <div class="card">
+    <p>เริ่มต้นด้วย SerialBT.begin("ESP32-CAM-Car") เพื่อให้มือถือเชื่อมต่อ</p>
+    <p>สามารถส่งคำสั่งตัวอักษรหรือปรับความเร็วมอเตอร์จากระยะไกลได้</p>
+    <p>ออกแบบให้การควบคุมง่ายและรวดเร็ว</p>
+  </div>
+  <img src="https://i.imgur.com/YZgG0Eo.jpg" alt="Bluetooth Connection">
+</div>
+
+<!-- Slide 9: Commands -->
+<div class="slide" style="background:linear-gradient(135deg,#fc466b,#3f5efb);">
+  <h1>⌨️ Bluetooth Commands</h1>
+  <div class="card">
+    <p>F = ขับไปข้างหน้า, B = ถอยหลัง, L = เลี้ยวซ้าย, R = เลี้ยวขวา, S = หยุด</p>
+    <p>H/h = เปิด/ปิดไฟหน้า, T/t = บีบ/หยุดแตร</p>
+    <p>Vxxx = ปรับความเร็วมอเตอร์ 0-255 🔧</p>
+  </div>
+  <img src="https://i.imgur.com/pwG7K4K.jpg" alt="Bluetooth Commands">
+</div>
+
+<!-- Slide 10: Setup -->
+<div class="slide" style="background:linear-gradient(135deg,#f953c6,#b91d73);">
+  <h1>⚡ Setup()</h1>
+  <div class="card">
+    <p>กำหนด pin มอเตอร์, IR sensor, LED, Buzzer</p>
+    <p>เริ่ม PWM และ Bluetooth เพื่อให้รถพร้อมใช้งานทันที</p>
+    <p>จัดเรียงโค้ดให้ชัดเจนและเข้าใจง่ายสำหรับผู้ชม</p>
+  </div>
+  <img src="https://i.imgur.com/Fc1s8xq.jpg" alt="Setup Function">
+</div>
+
+<!-- Slide 11: Loop -->
+<div class="slide" style="background:linear-gradient(135deg,#ff416c,#ff4b2b);">
+  <h1>🔄 Loop()</h1>
+  <div class="card">
+    <p>ตรวจจับ IR → อ่านคำสั่ง Bluetooth → ปรับความเร็ว → ควบคุมมอเตอร์และฟีเจอร์</p>
+    <p>ออกแบบให้รถตอบสนองทันทีและปลอดภัยทุกการเคลื่อนไหว</p>
+  </div>
+  <img src="https://i.imgur.com/8j8Rk1W.jpg" alt="Loop Function">
+</div>
+
+<!-- Slide 12: Safety -->
+<div class="slide" style="background:linear-gradient(135deg,#11998e,#38ef7d);">
+  <h1>🛡 Safety Mechanism</h1>
+  <div class="card">
+    <p>ตรวจ IR หลายครั้งตาม IR_CONFIRM เพื่อลด false alarm</p>
+    <p>หยุดรถเฉพาะเมื่อมีสิ่งกีดขวางจริง</p>
+    <p>ช่วยให้รถปลอดภัยและเหมาะสำหรับงานสาธิตหรือแข่งขัน</p>
+  </div>
+  <img src="https://i.imgur.com/OLc2Tq3.png" alt="Safety Mechanism">
+</div>
+
+<!-- Slide 13: Summary -->
+<div class="slide" style="background:linear-gradient(135deg,#f7971e,#ffd200);">
+  <h1>📋 Summary</h1>
+  <div class="card">
+    <p>ESP32-CAM Car ครบฟีเจอร์ 🚗 Auto-stop, Bluetooth control, LED, Buzzer, PWM Motor</p>
+    <p>ออกแบบให้สวยงาม อ่านง่าย และพร้อมต่อยอดระบบ Smart Car</p>
+    <p>เหมาะสำหรับการนำไปแข่งขันหรือสาธิตงานวิจัยระดับประเทศ</p>
+  </div>
+  <img src="https://i.imgur.com/0K1a2Vf.jpg" alt="Car Summary">
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <button class="btn" id="prev">&#10094; ก่อนหน้า</button>
+  <button class="btn" id="next">ถัดไป &#10095;</button>
+</div>
+
+<!-- Thumbnails -->
+<div class="thumbnails" id="thumbnails"></div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const thumbnails = document.getElementById('thumbnails');
+let current=0;
+slides.forEach((slide,i)=>{
+  const thumb=document.createElement('div');
+  thumb.classList.add('thumbnail');
+  if(i===0) thumb.classList.add('active');
+  const media=slide.querySelector('img,video').cloneNode();
+  media.removeAttribute('controls');
+  thumb.appendChild(media);
+  thumb.addEventListener('click',()=>{current=i; showSlide(current);});
+  thumbnails.appendChild(thumb);
+});
+function updateThumbnails(){
+  document.querySelectorAll('.thumbnail').forEach((thumb,i)=>{
+    thumb.classList.toggle('active',i===current);
+  });
+}
+function showSlide(index){
+  slides.forEach((slide,i)=>{
+    slide.classList.remove('active','exit-left','exit-right');
+    if(i<index) slide.classList.add('exit-left');
+    else if(i>index) slide.classList.add('exit-right');
+  });
+  slides[index].classList.add('active');
+  updateThumbnails();
+}
+document.getElementById('prev').addEventListener('click',()=>{current=(current-1+slides.length)%slides.length;showSlide(current);});
+document.getElementById('next').addEventListener('click',()=>{current=(current+1)%slides.length;showSlide(current);});
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='ArrowRight'){current=(current+1)%slides.length;showSlide(current);}
+  if(e.key==='ArrowLeft'){current=(current-1+slides.length)%slides.length;showSlide(current);}
+});
+</script>
+</body>
+</html>
